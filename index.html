@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-nxgKs7qvPbugP9aM20xeyUiN1Wkwi1ly0eSB42i0TaA='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>비상 채점표 · Edufriend</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23165744'/%3E%3Cpath d='M10 12h8l2 2 2-2h8v16h-8l-2 2-2-2h-8z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Malgun Gothic", system-ui, sans-serif;
+        color: #202c29;
+        background: #f4f7f5;
+        font-size: 16px;
+        --line: #ced9d2;
+        --green: #165744;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      .brandbar {
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .brandbar > div,
+      main {
+        width: min(100% - 36px, 900px);
+        margin: auto;
+      }
+      .brandbar > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 58px;
+      }
+      .brand {
+        font-weight: 750;
+        color: var(--green);
+        letter-spacing: -0.035em;
+        font-size: 1.18rem;
+      }
+      main {
+        padding: 30px 0 48px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        letter-spacing: -0.055em;
+      }
+      h2,
+      summary {
+        font-size: 1.06rem;
+        font-weight: 700;
+      }
+      p {
+        line-height: 1.65;
+      }
+      .muted,
+      small {
+        color: #506159;
+      }
+      .intro {
+        margin: 5px 0 19px;
+      }
+      section {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 19px;
+        margin: 13px 0;
+      }
+      .row,
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: end;
+      }
+      .between {
+        justify-content: space-between;
+        align-items: center;
+      }
+      .toolbar {
+        margin-top: 13px;
+      }
+      button,
+      .button,
+      input,
+      select {
+        font: inherit;
+        border: 1px solid #afbeb5;
+        border-radius: 6px;
+        padding: 8px 11px;
+        min-height: 39px;
+        background: #fff;
+        color: inherit;
+      }
+      button,
+      .button,
+      summary {
+        cursor: pointer;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .primary {
+        color: #fff;
+        background: var(--green);
+        border-color: var(--green);
+        font-weight: 650;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      a {
+        color: var(--green);
+      }
+      label.field {
+        display: grid;
+        gap: 5px;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #34816a;
+        outline-offset: 2px;
+      }
+      input[type="number"] {
+        width: 78px;
+      }
+      #title {
+        width: min(240px, 100%);
+      }
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        color: var(--green);
+      }
+      details .row {
+        margin-top: 12px;
+      }
+      .files {
+        display: none;
+      }
+      .gridwrap {
+        margin: 13px 0;
+        max-height: 48vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.94rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 9px;
+        border-bottom: 1px solid #e5eae7;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: #eef4f0;
+        z-index: 1;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td input {
+        width: 92px;
+      }
+      td select {
+        max-width: 100%;
+      }
+      tr.edited {
+        background: #f1f8f4;
+      }
+      [aria-invalid="true"] {
+        border-color: #a62c2b;
+      }
+      #message {
+        min-height: 1.4em;
+        color: var(--green);
+        font-weight: 600;
+      }
+      #message.error {
+        color: #9b2826;
+      }
+      dialog {
+        max-width: min(650px, calc(100% - 24px));
+        width: 100%;
+        max-height: 90vh;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      dialog::backdrop {
+        background: #14251eb3;
+      }
+      dialog h2 {
+        margin-bottom: 8px;
+      }
+      dialog input {
+        min-height: auto;
+      }
+      @media (max-width: 530px) {
+        .brandbar > div,
+        main {
+          width: calc(100% - 22px);
+        }
+        section {
+          padding: 13px;
+        }
+        main {
+          padding-top: 20px;
+        }
+        td,
+        th {
+          padding: 6px 5px;
+        }
+        td input {
+          width: 70px;
+        }
+        td select {
+          width: 100%;
+          padding: 6px 3px;
+        }
+        .row,
+        .toolbar {
+          gap: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="brandbar">
+      <div>
+        <span class="brand">Edufriend</span
+        ><a
+          href="https://eduscore-teachers-kr-aosg.netlify.app/login"
+          rel="noreferrer noopener"
+          target="_blank"
+          >교사용 사이트 열기 ↗</a
+        >
+      </div>
+    </header>
+    <main>
+      <h1>비상 채점표</h1>
+      <p class="intro muted">
+        로그인 없이 점수를 입력합니다. 파일은 이 기기에서만 열립니다. 탭을 닫기
+        전에 초안을 학교가 지정한 위치에 저장하세요.
+      </p>
+      <section aria-label="채점표 시작">
+        <div class="row between">
+          <h2>채점표 시작</h2>
+          <a href="./index.html" id="tool" download="Edufriend-비상채점.html"
+            >오프라인용 도구 받기</a
+          >
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="open-template" type="button">
+            점수 양식 열기 (CSV)
+          </button>
+          <button id="open-draft" type="button">저장한 초안 열기</button>
+        </div>
+        <input
+          id="template-file"
+          aria-label="Edufriend 점수 양식 CSV"
+          class="files"
+          type="file"
+          accept=".csv,text/csv"
+        />
+        <input
+          id="draft-file"
+          aria-label="비상 채점 초안 파일"
+          class="files"
+          type="file"
+          accept=".json,application/json"
+        />
+        <details id="blank">
+          <summary>양식 없이 학급·번호로 시작</summary>
+          <div class="row">
+            <label class="field"
+              >학년<input id="grade" type="number" min="1" max="12" value="1"
+            /></label>
+            <label class="field"
+              >반<input id="room" type="number" min="1" max="99" value="1"
+            /></label>
+            <label class="field"
+              >시작 번호<input
+                id="first"
+                type="number"
+                min="1"
+                max="999"
+                value="1"
+            /></label>
+            <label class="field"
+              >마지막 번호<input
+                id="last"
+                type="number"
+                min="1"
+                max="999"
+                value="25"
+            /></label>
+            <button id="add" type="button">번호 추가</button>
+          </div>
+        </details>
+      </section>
+      <p id="message" role="status" aria-live="polite"></p>
+      <section id="editor" aria-label="점수 입력" hidden>
+        <div class="row between">
+          <h2>점수 입력</h2>
+          <small id="count"></small>
+        </div>
+        <div class="toolbar">
+          <label class="field"
+            >평가명 메모<input
+              id="title"
+              maxlength="100"
+              placeholder="예: 2학기 실험 보고서"
+          /></label>
+          <label class="field">표시 학급<select id="filter"></select></label>
+        </div>
+        <div class="gridwrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">학년·반</th>
+                <th scope="col">번호</th>
+                <th scope="col">점수</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="toolbar">
+          <button id="save-draft" type="button">초안 파일 저장</button>
+          <button id="save-csv" class="primary" type="button">
+            복구용 CSV 저장
+          </button>
+          <button id="reset" type="button">새 평가 시작</button>
+        </div>
+        <p class="muted" id="next-step"></p>
+      </section>
+      <details>
+        <summary>복구된 Edufriend로 점수 가져오기</summary>
+        <p>
+          교사용 사이트의
+          <strong>엑셀 자료 → 가져오기 → 수행평가 점수</strong>에서 해당 평가를
+          선택하세요. 번호로 시작한 초안은 먼저
+          <strong>비상 점수 양식(CSV) 받기</strong>를 눌러 양식을 받은 뒤 여기서
+          연결하고 변경 내용을 확인합니다. 이후 복구용 CSV를 교사용 사이트에서
+          미리 보고 저장하세요. 같은 점수가 다른 기기에서 바뀌면 최신 양식으로
+          다시 대조할 수 있습니다.
+        </p>
+      </details>
+    </main>
+    <dialog id="review" aria-labelledby="review-title">
+      <h2 id="review-title">평가와 번호 대조</h2>
+      <p id="review-note"></p>
+      <div class="gridwrap">
+        <table>
+          <thead>
+            <tr>
+              <th>대상</th>
+              <th>양식의 값</th>
+              <th>초안의 값</th>
+            </tr>
+          </thead>
+          <tbody id="review-rows"></tbody>
+        </table>
+      </div>
+      <label
+        ><input id="review-ok" type="checkbox" /> 같은 평가와 학생이며 표시된
+        변경 내용을 확인했습니다.</label
+      >
+      <div class="toolbar">
+        <button id="cancel" type="button">취소</button
+        ><button id="apply" class="primary" type="button" disabled>
+          확인한 양식 연결
+        </button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const headers = [
+        "학년",
+        "반",
+        "번호",
+        "학생ID",
+        "평가ID",
+        "점수",
+        "상태",
+        "버전",
+      ];
+      const statuses = [
+        "평가 예정",
+        "미응시",
+        "미제출",
+        "제출 완료",
+        "채점 대기",
+        "채점 완료",
+        "추가 평가 예정",
+        "추가 평가 완료",
+        "인정점 처리 필요",
+        "평가 제외",
+        "평가 미완료",
+      ];
+      const uuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const maxRows = 1000;
+      const maxBytes = 2 * 1024 * 1024;
+      const empty = () => ({ assessment: "", title: "", rows: [] });
+      let sheet = empty();
+      let unsaved = false;
+      let pending = null;
+      const roomKey = (r) => r.grade + "/" + r.room;
+      const seatKey = (r) => roomKey(r) + "/" + r.number;
+      const roomName = (r) => r.grade + "학년 " + r.room + "반";
+      const seatName = (r) => roomName(r) + " " + r.number + "번";
+      const completed = (s) => s === "채점 완료" || s === "추가 평가 완료";
+      const changed = (r) =>
+        r.points !== r.basePoints || r.status !== r.baseStatus;
+      const order = (a, b) =>
+        a.grade - b.grade || a.room - b.room || a.number - b.number;
+      function message(text, error = false) {
+        const node = el("message");
+        node.textContent = text;
+        node.classList.toggle("error", error);
+      }
+      function integer(value, min, max) {
+        const s = String(value);
+        if (
+          !/^\d+$/.test(s) ||
+          !Number.isSafeInteger(Number(s)) ||
+          Number(s) < min ||
+          Number(s) > max
+        )
+          throw Error("학급·번호 또는 버전 숫자를 확인하세요.");
+        return Number(s);
+      }
+      function points(value) {
+        const s = String(value).trim();
+        if (s === "") return "";
+        if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(s) || Number(s) > 10000)
+          throw Error(
+            "점수는 0 이상 10,000 이하, 소수 둘째 자리까지 입력하세요.",
+          );
+        return String(Number(s));
+      }
+      function status(raw, score) {
+        const s =
+          raw === "평가 완료"
+            ? "채점 완료"
+            : raw === "평가 대기"
+              ? "채점 대기"
+              : raw || (score === "" ? "평가 예정" : "채점 완료");
+        if (!statuses.includes(s) || completed(s) !== (score !== ""))
+          throw Error("점수와 평가 상태가 서로 맞지 않습니다.");
+        return s;
+      }
+      function makeRow(
+        grade,
+        room,
+        number,
+        id = "",
+        version = 0,
+        basePoints = "",
+        baseStatus = "평가 예정",
+      ) {
+        return {
+          grade: integer(grade, 1, 12),
+          room: integer(room, 1, 99),
+          number: integer(number, 1, 999),
+          id,
+          version,
+          basePoints,
+          baseStatus,
+          points: basePoints,
+          status: baseStatus,
+        };
+      }
+      function checkRows(rows) {
+        if (!rows.length || rows.length > maxRows)
+          throw Error("채점표는 1~1,000행까지 열 수 있습니다.");
+        if (new Set(rows.map(seatKey)).size !== rows.length)
+          throw Error("같은 학급의 번호가 중복됩니다.");
+        const ids = rows.filter((r) => r.id).map((r) => r.id);
+        if (new Set(ids).size !== ids.length)
+          throw Error("같은 학생ID가 중복됩니다.");
+        return rows.sort(order);
+      }
+      function parseCsv(text) {
+        if (text.includes("\uFFFD"))
+          throw Error("UTF-8 형식의 CSV를 선택하세요.");
+        text = text.replace(/^\uFEFF/, "");
+        const matrix = [];
+        let row = [],
+          field = "",
+          quoted = false,
+          closed = false;
+        function cell() {
+          row.push(field.trim());
+          field = "";
+          closed = false;
+          if (row.length > headers.length)
+            throw Error("Edufriend 점수 양식의 열을 확인하세요.");
+        }
+        function line() {
+          cell();
+          if (row.some(Boolean)) matrix.push(row);
+          row = [];
+          if (matrix.length > maxRows + 1)
+            throw Error("1,000행을 초과했습니다.");
+        }
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (quoted) {
+            if (c === '"' && text[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else if (c === '"') {
+              quoted = false;
+              closed = true;
+            } else field += c;
+          } else if (c === ",") cell();
+          else if (c === "\n" || c === "\r") {
+            if (c === "\r" && text[i + 1] === "\n") i++;
+            line();
+          } else if (c === '"' && field === "" && !closed) quoted = true;
+          else if (closed || c === '"')
+            throw Error("CSV 따옴표 형식을 확인하세요.");
+          else field += c;
+          if (field.length > 200)
+            throw Error("점수 양식의 셀 길이를 초과했습니다.");
+        }
+        if (quoted) throw Error("닫히지 않은 CSV 따옴표가 있습니다.");
+        if (field !== "" || closed || row.length) line();
+        return matrix;
+      }
+      function openTemplate(text) {
+        const [header, ...lines] = parseCsv(text);
+        if (
+          !header ||
+          header.length !== headers.length ||
+          !headers.every((h) => header.includes(h))
+        )
+          throw Error(
+            "교사용 사이트에서 받은 학생ID·평가ID·버전 포함 점수 양식(CSV)을 선택하세요.",
+          );
+        const at = headers.map((h) => header.indexOf(h));
+        let assessment = "";
+        const rows = lines.map((line, index) => {
+          if (line.length !== headers.length)
+            throw Error(index + 2 + "행의 열 수를 확인하세요.");
+          const [g, c, n, id, aid, raw, st, v] = at.map((i) => line[i]);
+          if (
+            !uuid.test(id) ||
+            !uuid.test(aid) ||
+            (assessment && assessment !== aid.toLowerCase())
+          )
+            throw Error(
+              "한 평가에 해당하는 원본 학생ID와 평가ID가 필요합니다.",
+            );
+          assessment = aid.toLowerCase();
+          const score = points(raw);
+          return makeRow(
+            g,
+            c,
+            n,
+            id.toLowerCase(),
+            integer(v, 0, 2147483647),
+            score,
+            status(st, score),
+          );
+        });
+        return { assessment, title: "", rows: checkRows(rows) };
+      }
+      function openDraft(text) {
+        let d;
+        try {
+          d = JSON.parse(text);
+        } catch {
+          throw Error("비상 채점 도구에서 저장한 JSON 초안을 선택하세요.");
+        }
+        if (
+          d?.format !== "edufriend-emergency-v1" ||
+          typeof d.assessment !== "string" ||
+          (d.assessment && !uuid.test(d.assessment)) ||
+          typeof d.title !== "string" ||
+          d.title.length > 100 ||
+          !Array.isArray(d.rows) ||
+          d.rows.length > maxRows
+        )
+          throw Error("지원하지 않는 초안 형식입니다.");
+        const rows = d.rows.map((r) => {
+          if (
+            !r ||
+            typeof r.id !== "string" ||
+            (d.assessment ? !uuid.test(r.id) : r.id !== "")
+          )
+            throw Error("초안의 학생 식별 정보를 확인하세요.");
+          if (
+            !["basePoints", "points", "baseStatus", "status"].every(
+              (key) => typeof r[key] === "string",
+            ) ||
+            !r.baseStatus ||
+            !r.status
+          )
+            throw Error("초안의 점수와 상태 항목을 확인하세요.");
+          const base = points(r.basePoints),
+            value = points(r.points);
+          const result = makeRow(
+            r.grade,
+            r.room,
+            r.number,
+            r.id.toLowerCase(),
+            integer(r.version, 0, 2147483647),
+            base,
+            status(r.baseStatus, base),
+          );
+          if (
+            !d.assessment &&
+            (result.version !== 0 ||
+              base !== "" ||
+              result.baseStatus !== "평가 예정")
+          )
+            throw Error("양식 없는 초안의 초기값이 올바르지 않습니다.");
+          return { ...result, points: value, status: status(r.status, value) };
+        });
+        return {
+          assessment: d.assessment.toLowerCase(),
+          title: d.title,
+          rows: checkRows(rows),
+        };
+      }
+      function described(r) {
+        return r.points === "" ? r.status : r.points + "점 · " + r.status;
+      }
+      function cellText(tr, value) {
+        const td = tr.insertCell();
+        td.textContent = value;
+        return td;
+      }
+      function validInputs() {
+        const invalid = sheet.rows.find((r) => {
+          try {
+            return status(r.status, points(r.points)) !== r.status;
+          } catch {
+            return true;
+          }
+        });
+        if (invalid)
+          throw Error(seatName(invalid) + "의 점수와 상태를 확인하세요.");
+      }
+      function savedBlob(text, type, name) {
+        const url = URL.createObjectURL(new Blob([text], { type }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function summary() {
+        const n = sheet.rows.filter(changed).length;
+        el("count").textContent =
+          "전체 " + sheet.rows.length + "명 · 변경 " + n + "명";
+        el("save-csv").disabled = !sheet.assessment || !n;
+        el("next-step").textContent = sheet.assessment
+          ? "복구용 CSV에는 변경한 행만 담습니다. 평가의 실제 만점과 마감 상태는 가져올 때 확인합니다."
+          : "우선 초안 파일을 저장하세요. 복구 후 이 평가의 점수 양식(CSV)을 여기서 열면 번호를 대조할 수 있습니다.";
+      }
+      function renderRows() {
+        const chosen = el("filter").value;
+        const body = el("rows");
+        body.replaceChildren();
+        for (const r of sheet.rows.filter(
+          (v) => !chosen || roomKey(v) === chosen,
+        )) {
+          const tr = body.insertRow();
+          cellText(tr, roomName(r));
+          cellText(tr, String(r.number));
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.maxLength = 12;
+          input.setAttribute("aria-label", seatName(r) + " 점수");
+          input.value = r.points;
+          tr.insertCell().append(input);
+          const select = document.createElement("select");
+          select.setAttribute("aria-label", seatName(r) + " 상태");
+          const available = [
+            ["채점 대기", "평가 대기"],
+            ["채점 완료", "평가 완료"],
+            ["평가 미완료", "평가 미완료"],
+          ];
+          for (const original of new Set([r.baseStatus, r.status]))
+            if (!available.some(([s]) => s === original))
+              available.push([original, original]);
+          for (const [s, label] of available) select.add(new Option(label, s));
+          select.value = r.status;
+          tr.insertCell().append(select);
+          tr.classList.toggle("edited", changed(r));
+          input.addEventListener("input", () => {
+            unsaved = true;
+            r.points = input.value.trim();
+            try {
+              r.points = points(r.points);
+              if (r.points !== "" && !completed(r.status))
+                r.status = "채점 완료";
+              else if (r.points === "" && completed(r.status))
+                r.status = r.basePoints === "" ? r.baseStatus : "채점 대기";
+              input.removeAttribute("aria-invalid");
+            } catch {
+              input.setAttribute("aria-invalid", "true");
+            }
+            select.value = r.status;
+            tr.classList.toggle("edited", changed(r));
+            summary();
+          });
+          input.addEventListener("change", () => {
+            if (!input.hasAttribute("aria-invalid")) input.value = r.points;
+          });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              tr.nextElementSibling?.querySelector("input")?.focus();
+            }
+          });
+          select.addEventListener("change", () => {
+            if (completed(select.value) && r.points === "") {
+              select.value = r.status;
+              input.focus();
+              message("완료할 점수를 입력하세요.", true);
+              return;
+            }
+            r.status = select.value;
+            if (!completed(r.status)) {
+              r.points = "";
+              input.value = "";
+              input.removeAttribute("aria-invalid");
+            }
+            unsaved = true;
+            tr.classList.toggle("edited", changed(r));
+            summary();
+          });
+        }
+        summary();
+      }
+      function render() {
+        el("editor").hidden = !sheet.rows.length;
+        el("title").value = sheet.title;
+        el("blank").hidden = Boolean(sheet.assessment);
+        const filter = el("filter"),
+          previous = filter.value;
+        filter.replaceChildren(new Option("전체 학급", ""));
+        const rooms = new Map(sheet.rows.map((r) => [roomKey(r), roomName(r)]));
+        for (const [key, label] of rooms) filter.add(new Option(label, key));
+        filter.value = rooms.has(previous) ? previous : "";
+        renderRows();
+      }
+      function reviewTemplate(next) {
+        validInputs();
+        const edits = sheet.rows.filter(changed);
+        if (sheet.assessment && sheet.assessment !== next.assessment)
+          throw Error(
+            "다른 평가의 양식입니다. 초안을 저장하고 새 평가를 시작하세요.",
+          );
+        next.title = sheet.title;
+        if (!edits.length) {
+          sheet = next;
+          unsaved = false;
+          render();
+          message("점수 양식을 열었습니다.");
+          return;
+        }
+        const lookup = new Map(next.rows.map((r) => [seatKey(r), r]));
+        const matches = edits.map((from) => {
+          const to = lookup.get(seatKey(from));
+          if (!to || (from.id && from.id !== to.id))
+            throw Error(
+              seatName(from) +
+                "이 최신 명단과 일치하지 않아 양식을 연결하지 않았습니다. 초안은 그대로 있습니다.",
+            );
+          return { from, to };
+        });
+        const list = el("review-rows");
+        list.replaceChildren();
+        for (const { from, to } of matches) {
+          const tr = list.insertRow();
+          cellText(tr, seatName(from));
+          cellText(tr, described(to));
+          cellText(tr, described(from));
+        }
+        el("review-note").textContent =
+          (sheet.title ? "초안 «" + sheet.title + "». " : "") +
+          "양식을 받은 평가 및 명단에서 " +
+          matches.length +
+          "명의 학급·번호와 현재값을 확인하세요. 확인한 값으로 복구용 파일을 만듭니다.";
+        el("review-ok").checked = false;
+        el("apply").disabled = true;
+        pending = { next, matches };
+        el("review").showModal();
+      }
+      function safeAction(fn) {
+        return async () => {
+          try {
+            await fn();
+          } catch (e) {
+            message(
+              e instanceof Error ? e.message : "작업을 마칠 수 없습니다.",
+              true,
+            );
+          }
+        };
+      }
+      function openFile(button, input, load) {
+        el(button).onclick = () => el(input).click();
+        el(input).onchange = safeAction(async () => {
+          const file = el(input).files[0];
+          el(input).value = "";
+          if (!file) return;
+          if (file.size > maxBytes)
+            throw Error("파일은 최대 2MB까지 열 수 있습니다.");
+          load(await file.text());
+        });
+      }
+      openFile("open-template", "template-file", (text) =>
+        reviewTemplate(openTemplate(text)),
+      );
+      openFile("open-draft", "draft-file", (text) => {
+        const next = openDraft(text);
+        if (
+          unsaved &&
+          !window.confirm("저장하지 않은 화면을 선택한 초안으로 바꿀까요?")
+        )
+          return;
+        sheet = next;
+        unsaved = false;
+        render();
+        message("기기에 저장한 초안을 열었습니다.");
+      });
+      el("add").onclick = safeAction(() => {
+        if (sheet.assessment) throw Error("양식에 있는 번호를 사용하세요.");
+        const grade = integer(el("grade").value, 1, 12),
+          room = integer(el("room").value, 1, 99);
+        const first = integer(el("first").value, 1, 999),
+          last = integer(el("last").value, first, 999);
+        const keys = new Set(sheet.rows.map(seatKey));
+        const added = [];
+        for (let i = first; i <= last; i++) {
+          const row = makeRow(grade, room, i);
+          if (!keys.has(seatKey(row))) added.push(row);
+        }
+        if (!added.length) throw Error("이미 표에 있는 번호입니다.");
+        sheet.rows = checkRows([...sheet.rows, ...added]);
+        unsaved = true;
+        render();
+        el("filter").value = grade + "/" + room;
+        renderRows();
+        message(added.length + "개 번호를 추가했습니다.");
+      });
+      el("title").oninput = () => {
+        sheet.title = el("title").value;
+        unsaved = true;
+      };
+      el("filter").onchange = renderRows;
+      el("reset").onclick = () => {
+        if (
+          unsaved &&
+          !window.confirm("저장하지 않은 작업을 닫고 새 평가를 시작할까요?")
+        )
+          return;
+        sheet = empty();
+        unsaved = false;
+        render();
+        message("새 평가를 시작합니다.");
+      };
+      el("review-ok").onchange = () => {
+        el("apply").disabled = !el("review-ok").checked;
+      };
+      el("cancel").onclick = () => el("review").close();
+      el("review").onclose = () => {
+        pending = null;
+      };
+      el("apply").onclick = () => {
+        if (!pending || !el("review-ok").checked) return;
+        for (const { from, to } of pending.matches) {
+          to.points = from.points;
+          to.status = from.status;
+        }
+        sheet = pending.next;
+        unsaved = true;
+        el("review").close();
+        render();
+        message(
+          "양식을 연결했습니다. 변경된 행을 확인하고 복구용 CSV를 저장하세요.",
+        );
+      };
+      el("save-draft").onclick = safeAction(() => {
+        validInputs();
+        savedBlob(
+          JSON.stringify({ format: "edufriend-emergency-v1", ...sheet }),
+          "application/json",
+          "Edufriend-비상채점-초안.json",
+        );
+        unsaved = false;
+        message("초안 파일을 내려받았습니다.");
+      });
+      el("save-csv").onclick = safeAction(() => {
+        validInputs();
+        const edits = sheet.rows.filter(changed);
+        if (!sheet.assessment || !edits.length) return;
+        const lines = [
+          headers,
+          ...edits.map((r) => [
+            r.grade,
+            r.room,
+            r.number,
+            r.id,
+            sheet.assessment,
+            r.points,
+            r.status,
+            r.version,
+          ]),
+        ];
+        const csv =
+          "\uFEFF" +
+          lines
+            .map((row) =>
+              row
+                .map((s) => '"' + String(s).replaceAll('"', '""') + '"')
+                .join(","),
+            )
+            .join("\r\n");
+        savedBlob(csv, "text/csv;charset=utf-8", "Edufriend-비상채점-복구.csv");
+        message(
+          edits.length +
+            "행의 CSV를 내려받았습니다. 복구된 교사용 사이트에서 미리 보고 저장하세요.",
+        );
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (unsaved) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+      el("tool").hidden = location.protocol === "file:";
+      render();
+    </script>
+  </body>
+</html>
